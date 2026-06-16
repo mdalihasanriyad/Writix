@@ -1,0 +1,8 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom scrollbars and spinners */
+.border-3 {
+  border-width: 3px;
+}

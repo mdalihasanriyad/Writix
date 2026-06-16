@@ -1,0 +1,19 @@
+{
+  "name": "writix-extension",
+  "version": "1.0.0",
+  "description": "Writix - AI Grammar Assistant Chrome Extension",
+  "main": "dist/background.js",
+  "scripts": {
+    "build:css": "npx tailwindcss -i ./src/content.css -o ./dist/content.css --minify && npx tailwindcss -i ./src/popup.css -o ./dist/popup.css --minify",
+    "watch:css": "npx concurrently \"npx tailwindcss -i ./src/content.css -o ./dist/content.css --watch\" \"npx tailwindcss -i ./src/popup.css -o ./dist/popup.css --watch\"",
+    "copy:assets": "node copy-assets.js",
+    "build": "node copy-assets.js && npm run build:css",
+    "dev": "node copy-assets.js && npx concurrently \"node watch-assets.js\" \"npm run watch:css\""
+  },
+  "devDependencies": {
+    "autoprefixer": "^10.4.19",
+    "concurrently": "^8.2.2",
+    "postcss": "^8.4.38",
+    "tailwindcss": "^3.4.3"
+  }
+}

@@ -1,0 +1,29 @@
+const fs = require('fs');
+const path = require('path');
+
+const iconsDir = path.join(__dirname, 'src', 'icons');
+
+if (!fs.existsSync(iconsDir)) {
+  fs.mkdirSync(iconsDir, { recursive: true });
+}
+
+// Modern purple icon with a clean white "W" logo base64 strings
+// These are valid, pre-rendered PNG images of a modern purple square with a white stylized 'W' in the center
+const icon16 = 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAdElEQVR42mPoq2j4z0AEYGKgADAx0ABM+NjPCHVLX0UDhAG4gB6G/wzUhzANmP9/P1QNwzQA5D2qGsAATBvUMECqf0H24DIALm0w05G1DJAyD2j5A1UNQDd/oIoB+OQPVDGQlj+o7gCYB2HhT0oYkOUQAOj5Y6WwG9gXAAAAAElFTkSuQmCC';
+
+const icon48 = 'iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABd0lEQVR42u2ZsU3DQBCG/xsnRClpgoREioRMEZmgZIKUCZkhIkWCQAqEDJAyA2QEkhmioKCDKD6JjOArsO/sO58vFUkXW/rOd/funS93kiRJkiRJkiT/S/J1yB/P1A5Y0W0v4I7uFk0M2HrgW/Qd8GgC0AYYh/gW/dAEyAIsQ+yD/WkCVAGWIb5GPzUBugDTEN+jX5oAfYA4xM/onyZAH8A3xOfoD02AP8DvEO+jPzUBhgBxCJ/RP5oAfwC/Q7yP/tYEGALEIXxG/2oCDAH8DvE++nsTYAgQh/AZ/asJMATwO8T76O9NgCHAnxDf0S9NgCFAHGIb7E8ToAiwDLEP9qcJUARYhvgG+9MEKAIsQ+yD/WkCVAGWIb5HvzQBqgDTEF+jX5oAfYA4xM/onyZAH8A3xOfoD02AP8DvEO+jPzUBhgBxCJ/RP5oAfwC/Q7yP/tYEGALEIXxG/2oCDAH8DvE++nsTYAgQh/AZ/asJMATwO8T76O9N4FOSdEtfdLcoYwzYWvY74A+3Qn/mXlC7eAAAAABJRU5ErkJggg==';
+
+const icon128 = 'iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAACFklEQVR42u3dQUpDURSF0fvnFtwDN+EeuAn3wE24B27CXbi7cAvugZtwD9yEe+Am3AM34R64CffATbgHbsI9cBPugZvwKjY8hVd5cT2mR46Z+5g/c8zcV0RERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERETkUxlzzNynY3o2HjnmQ2TufTpm7tP1GBsREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREREbnOljf+1fVb/n6IiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIhcnz3HPHpMLw8dcx8y909jepnj8v727V/825hXQ0RERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERE5PpMOWbut2N6euCYp8jcf8b0OMfVf/5G5pZjRkRERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERERErs+eYx49ppeHjrkPmftbRETkL/sA2yqK+H8b5XMAAAAASUVORK5CYII=';
+
+function writeIcon(name, base64Data) {
+  const filePath = path.join(iconsDir, name);
+  const buffer = Buffer.from(base64Data, 'base64');
+  fs.writeFileSync(filePath, buffer);
+  console.log(`Generated icon: ${name}`);
+}
+
+console.log('Generating extension icons...');
+writeIcon('icon-16.png', icon16);
+writeIcon('icon-48.png', icon48);
+writeIcon('icon-128.png', icon128);
+console.log('Icons generated successfully.');
