@@ -68,13 +68,15 @@ async function handleCorrection(text, tone) {
 
   // Retrieve settings
   const settings = await new Promise((resolve) => {
-    chrome.storage.local.get(["apiKey", "apiProvider"], (result) => {
+    chrome.storage.local.get(["apiKey", "apiProvider", "apiModel"], (result) => {
       resolve(result);
     });
   });
 
   const apiKey = settings.apiKey;
   const provider = settings.apiProvider || "gemini";
+  const defaultModel = provider === "gemini" ? "gemini-2.5-flash" : "gpt-4o-mini";
+  const apiModel = settings.apiModel || defaultModel;
 
   if (!apiKey || apiKey.trim() === "") {
     throw new Error("API Key is missing. Click the Writix icon in the toolbar and configure your API key.");
@@ -97,10 +99,11 @@ Keep the original meaning intact and do not add extra information or answer the 
 Apply the following tone constraint: "${toneGuidance}".
 
 You must output your response in raw JSON format. Do not enclose the output in markdown code blocks like \`\`\`json. Return ONLY the JSON object.
+To ensure ultra-low latency and fast responses, keep your output as short as possible.
 The JSON must follow this exact schema:
 {
   "correctedText": "The fully corrected and polished version of the original text, preserving original formatting and newlines.",
-  "explanation": "A very brief, single-sentence summary of the main corrections made (e.g., 'Fixed verb agreement and polished clarity').",
+  "explanation": "A extremely short summary of 2 to 4 words max (e.g., 'Fixed spelling, updated verb').",
   "changes": [
     {
       "original": "the exact word or phrase that was wrong",
@@ -108,17 +111,18 @@ The JSON must follow this exact schema:
       "type": "grammar" or "spelling" or "clarity"
     }
   ]
-}`;
+}
+Limit the "changes" array to at most 3 major corrections. If there are no corrections, return an empty array. Do not generate unnecessary entries.`;
 
   if (provider === "gemini") {
-    return await callGeminiAPI(apiKey, text, systemInstruction);
+    return await callGeminiAPI(apiKey, apiModel, text, systemInstruction);
   } else {
-    return await callOpenAIAPI(apiKey, text, systemInstruction);
+    return await callOpenAIAPI(apiKey, apiModel, text, systemInstruction);
   }
 }
 
-async function callGeminiAPI(apiKey, text, systemInstruction) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+async function callGeminiAPI(apiKey, model, text, systemInstruction) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
 
   // Combine instructions and text for prompt, Gemini supports systemInstruction field natively in v1beta
   const response = await fetch(url, {
@@ -162,7 +166,7 @@ async function callGeminiAPI(apiKey, text, systemInstruction) {
   return parseAIResponse(rawText);
 }
 
-async function callOpenAIAPI(apiKey, text, systemInstruction) {
+async function callOpenAIAPI(apiKey, model, text, systemInstruction) {
   const url = "https://api.openai.com/v1/chat/completions";
 
   const response = await fetch(url, {
@@ -172,7 +176,7 @@ async function callOpenAIAPI(apiKey, text, systemInstruction) {
       "Authorization": `Bearer ${apiKey}`
     },
     body: JSON.stringify({
-      model: "gpt-4o-mini",
+      model: model,
       messages: [
         { role: "system", content: systemInstruction },
         { role: "user", content: `Please correct the following text:\n\n${text}` }
